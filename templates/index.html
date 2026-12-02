@@ -308,35 +308,14 @@
  method: 'POST',
  body: formData
  });
- if (!resp.ok) {
- let msg = 'Error del servidor';
- try {
- const data = await resp.json();
- msg = data.error || data.message || msg;
- } catch (_) {
- const errText = await resp.text();
- msg = errText || msg;
- }
- throw new Error(msg);
- }
- const blob = await resp.blob();
- const url = window.URL.createObjectURL(blob);
- const a = document.createElement('a');
- a.href = url;
- a.download = nombreSalida.value || 'documento_generado.docx';
- document.body.appendChild(a);
- a.click();
- a.remove();
- window.URL.revokeObjectURL(url);
- estado.innerHTML = '✅ Descargado correctamente';
- } catch (err) {
- erroresDiv.classList.remove('hidden');
- erroresDiv.textContent = 'Error: ' + err.message;
- estado.innerHTML = '❌ Falló la generación';
- }
- });
- updateMaxState();
- renderList();
-</script>
-</body>
-</html>
+  if (!resp.ok) {
+                 let msg = 'Error del servidor';
+                 const errText = await resp.text();
+                 try {
+                     const data = JSON.parse(errText);
+                     msg = data.error || data.message || (errText || msg);
+                 } catch (_) {
+                     if (errText) msg = errText;
+                 }
+                 throw new Error(msg);
+             }
